@@ -1,0 +1,44 @@
+diff --git a/train.py b/train.py
+index 614b31f..a0f3171 100644
+--- a/train.py
++++ b/train.py
+@@ -7,7 +7,10 @@ import json
+ import argparse
+ from tqdm import tqdm
+ from datetime import datetime
+-from torch.utils.tensorboard import SummaryWriter
++class SummaryWriter:            # tensorboard stub (logging not needed; we read metrics from stdout)
++    def __init__(self, *a, **k): pass
++    def add_scalar(self, *a, **k): pass
++    def close(self, *a, **k): pass
+ import random
+ import numpy as np
+ import torch
+@@ -85,7 +88,7 @@ def main():
+         conf[p] = paras[p]
+ 
+     os.environ['CUDA_VISIBLE_DEVICES'] = conf["gpu"]
+-    device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
++    device = torch.device("cuda:0" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu"))
+     conf["device"] = device
+ 
+     setup_seed(conf["seed"])
+diff --git a/utility.py b/utility.py
+index 221f15a..654dfd6 100644
+--- a/utility.py
++++ b/utility.py
+@@ -177,11 +177,11 @@ class Datasets():
+                                                   self.num_bundles, self.num_items)
+ 
+         self.train_loader = DataLoader(
+-            self.bundle_train_data, batch_size=batch_size_train, shuffle=True, num_workers=10)
++            self.bundle_train_data, batch_size=batch_size_train, shuffle=True, num_workers=0)
+         self.val_loader = DataLoader(
+-            self.bundle_val_data, batch_size=batch_size_test, shuffle=False, num_workers=20)
++            self.bundle_val_data, batch_size=batch_size_test, shuffle=False, num_workers=0)
+         self.test_loader = DataLoader(
+-            self.bundle_test_data, batch_size=batch_size_test, shuffle=False, num_workers=20)
++            self.bundle_test_data, batch_size=batch_size_test, shuffle=False, num_workers=0)
+ 
+     def combine_graph(self, pairs_list, shape, tag):
+         pairs = np.concatenate(pairs_list, axis=0)
